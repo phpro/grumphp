@@ -34,9 +34,15 @@ class RegisteredFiles
 
     public function locate(): FilesCollection
     {
-        // Make sure to only return the files that are registered to GIT inside current project directory:
-        $allFiles = trim((string) $this->repository->run('ls-files', [$this->paths->getProjectDir()]));
+        // Make sure to only return the files that are registered to GIT inside current project directory.
+        // With -z, git does not quote paths that contain special characters, such as "\303\244" for "ä",
+        // which happens by default because of git's core.quotePath setting.
+        $fileList = (string) $this->repository->run('ls-files', ['-z', $this->paths->getProjectDir()]);
+        $allFiles = explode("\0", trim($fileList, "\0"));
 
-        return $this->listedFiles->locate($allFiles);
+        // File lists are separated by line breaks, so a path that contains one would be split into other paths.
+        $allFiles = array_filter($allFiles, static fn (string $file): bool => !preg_match('/[\r\n]/', $file));
+
+        return $this->listedFiles->locate(implode(PHP_EOL, $allFiles));
     }
 }
