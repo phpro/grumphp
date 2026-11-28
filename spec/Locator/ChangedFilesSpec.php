@@ -98,4 +98,66 @@ index 0000000000000000000000000000000000000000..9766475a4185a151dc9d56d614ffb9aa
         $result[0]->getPathname()->shouldBe('file.txt');
         $result->getIterator()->count()->shouldBe(1);
     }
+
+    function it_will_unquote_paths_with_special_characters(GitRepository $repository, Filesystem $filesystem, Diff $diff, WorkingCopy $workingCopy)
+    {
+        // As git outputs them with core.quotePath enabled, which is the default
+        $changedFile = $this->mockFile('Kirjap\303\266rssi.php');
+        $quotedFile = $this->mockFile('"dir/with\"quote and \\\\backslash.php"');
+        $movedFile = $this->mockFile('"moved/\303\244.php"', true);
+
+        $filesystem->exists('Kirjapörssi.php')->willReturn(true);
+        $filesystem->exists('dir/with"quote and \\backslash.php')->willReturn(true);
+        $filesystem->exists('moved/ä.php')->willReturn(true);
+
+        $repository->getWorkingCopy()->willReturn($workingCopy);
+        $workingCopy->getDiffStaged()->willReturn($diff);
+        $diff->getFiles()->willReturn([$changedFile, $quotedFile, $movedFile]);
+
+        $result = $this->locateFromGitRepository();
+        $result[0]->getPathname()->shouldBe('Kirjapörssi.php');
+        $result[1]->getPathname()->shouldBe('dir/with"quote and \\backslash.php');
+        $result[2]->getPathname()->shouldBe('moved/ä.php');
+        $result->getIterator()->count()->shouldBe(3);
+    }
+
+    function it_will_not_list_paths_with_line_breaks_or_nul_bytes(GitRepository $repository, Filesystem $filesystem, Diff $diff, WorkingCopy $workingCopy)
+    {
+        $lineBreak = $this->mockFile('"evil\n../../outside.php"');
+        $carriageReturn = $this->mockFile('"evil\r.php"');
+        $nulByte = $this->mockFile('"evil\000.php"');
+        $changedFile = $this->mockFile('file1.txt');
+
+        $filesystem->exists(Argument::containingString('evil'))->shouldNotBeCalled();
+        $filesystem->exists('file1.txt')->willReturn(true);
+
+        $repository->getWorkingCopy()->willReturn($workingCopy);
+        $workingCopy->getDiffStaged()->willReturn($diff);
+        $diff->getFiles()->willReturn([$lineBreak, $carriageReturn, $nulByte, $changedFile]);
+
+        $result = $this->locateFromGitRepository();
+        $result[0]->getPathname()->shouldBe('file1.txt');
+        $result->getIterator()->count()->shouldBe(1);
+    }
+
+    function it_will_unquote_paths_with_special_characters_from_raw_diff_input(GitRepository $repository, Filesystem $filesystem)
+    {
+        $rawDiff = ':000000 100644 00000000 9766475a A      "Kirjap\303\266rssi.php"
+
+diff --git "a/Kirjap\303\266rssi.php" "b/Kirjap\303\266rssi.php"
+new file mode 100644
+index 0000000000000000000000000000000000000000..9766475a4185a151dc9d56d614ffb9aaea3bfd42
+--- /dev/null
++++ "b/Kirjap\303\266rssi.php"
+@@ -0,0 +1 @@
++content
+';
+
+        $repository->createRawDiff($rawDiff)->willReturn(Diff::parse($rawDiff));
+        $filesystem->exists('Kirjapörssi.php')->willReturn(true);
+
+        $result = $this->locateFromRawDiffInput($rawDiff);
+        $result[0]->getPathname()->shouldBe('Kirjapörssi.php');
+        $result->getIterator()->count()->shouldBe(1);
+    }
 }
