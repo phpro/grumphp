@@ -59,9 +59,8 @@ class ChangedFiles
         /** @var File $file */
         foreach ($diff->getFiles() as $file) {
             $path = $this->unquotePath($file->isRename() ? $file->getNewName() : $file->getName());
-            // File lists are separated by line breaks, so a path that contains one would be split into
-            // other paths. A NUL byte can only come from a crafted diff: git paths cannot contain it.
-            if (preg_match('/[\r\n\0]/', $path)) {
+            // File lists are separated by line breaks, so a path that contains one would be split into other paths.
+            if (preg_match('/[\r\n]/', $path)) {
                 continue;
             }
 
@@ -90,10 +89,6 @@ class ChangedFiles
      */
     private function unquotePath(string $path): string
     {
-        if (strlen($path) > 1 && str_starts_with($path, '"') && str_ends_with($path, '"')) {
-            $path = substr($path, 1, -1);
-        }
-
         return str_contains($path, '\\') ? stripcslashes($path) : $path;
     }
 }
