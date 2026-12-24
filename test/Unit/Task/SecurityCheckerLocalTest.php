@@ -100,6 +100,14 @@ class SecurityCheckerLocalTest extends AbstractExternalTaskTestCase
 
     public static function provideExternalTaskRuns(): iterable
     {
+        yield 'dot-slash-path-in-subdirectory' => [
+            ['lockfile' => './src/composer.lock'],
+            self::mockContext(RunContext::class, ['src/composer.lock']),
+            'local-php-security-checker',
+            [
+                '--path=./src/composer.lock',
+            ]
+        ];
         yield 'defaults' => [
             [],
             self::mockContext(RunContext::class, ['composer.lock']),

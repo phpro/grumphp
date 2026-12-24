@@ -13,6 +13,7 @@ use GrumPHP\Task\Context\ContextInterface;
 use GrumPHP\Task\Context\GitPreCommitContext;
 use GrumPHP\Task\Context\RunContext;
 use GrumPHP\Util\Filesystem;
+use GrumPHP\Util\Str;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use SplFileInfo;
 
@@ -71,7 +72,7 @@ class Composer extends AbstractExternalTask
         $composerFile = pathinfo($config['file'], PATHINFO_BASENAME);
         $composerLockFile = $this->getLockFile($composerFile);
         $files = $context->getFiles()
-            ->path($composerDir)
+            ->path(Str::removeCurrentDirPrefix($composerDir))
             ->names([$composerFile, $composerLockFile]);
         if (0 === \count($files)) {
             return TaskResult::createSkipped($this, $context);

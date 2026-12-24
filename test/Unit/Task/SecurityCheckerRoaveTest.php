@@ -173,6 +173,16 @@ class SecurityCheckerRoaveTest extends AbstractExternalTaskTestCase
 
     public static function provideExternalTaskRuns(): iterable
     {
+        yield 'dot-slash-path-in-subdirectory' => [
+            ['lockfile' => './src/composer.lock'],
+            self::mockContext(RunContext::class, ['src/composer.lock']),
+            'composer',
+            [
+                'update',
+                '--dry-run',
+                'roave/security-advisories',
+            ]
+        ];
         yield 'defaults' => [
             [],
             self::mockContext(RunContext::class, ['composer.lock']),

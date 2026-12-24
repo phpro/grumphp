@@ -32,4 +32,12 @@ final class Str
             return trim($value);
         }, array_filter(explode($delimiter, $value))));
     }
+
+    /**
+     * Files in a FilesCollection have no leading "./", so a configured path must not have one either when matching.
+     */
+    public static function removeCurrentDirPrefix(string $path): string
+    {
+        return preg_replace('#^(\./)+#', '', $path);
+    }
 }
