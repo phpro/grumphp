@@ -11,6 +11,7 @@ use GrumPHP\Task\Config\ConfigOptionsResolver;
 use GrumPHP\Task\Context\ContextInterface;
 use GrumPHP\Task\Context\GitPreCommitContext;
 use GrumPHP\Task\Context\RunContext;
+use GrumPHP\Util\Str;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -43,7 +44,7 @@ class ComposerValidateAutoload extends AbstractExternalTask
         $composerDir = pathinfo($config['file'], PATHINFO_DIRNAME);
         $composerFile = pathinfo($config['file'], PATHINFO_BASENAME);
         $files = $context->getFiles()
-            ->path($composerDir)
+            ->path(Str::removeCurrentDirPrefix($composerDir))
             ->name($composerFile);
         if (0 === \count($files)) {
             return TaskResult::createSkipped($this, $context);

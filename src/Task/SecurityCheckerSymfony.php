@@ -11,6 +11,7 @@ use GrumPHP\Task\Config\ConfigOptionsResolver;
 use GrumPHP\Task\Context\ContextInterface;
 use GrumPHP\Task\Context\GitPreCommitContext;
 use GrumPHP\Task\Context\RunContext;
+use GrumPHP\Util\Str;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -44,7 +45,7 @@ class SecurityCheckerSymfony extends AbstractExternalTask
         $config = $this->getConfig()->getOptions();
 
         $files = $context->getFiles()
-            ->path(pathinfo($config['lockfile'], PATHINFO_DIRNAME))
+            ->path(Str::removeCurrentDirPrefix(pathinfo($config['lockfile'], PATHINFO_DIRNAME)))
             ->name(pathinfo($config['lockfile'], PATHINFO_BASENAME));
         if (0 === \count($files) && !$config['run_always']) {
             return TaskResult::createSkipped($this, $context);

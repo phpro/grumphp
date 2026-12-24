@@ -99,6 +99,15 @@ class SecurityCheckerEnlightnTest extends AbstractExternalTaskTestCase
 
     public static function provideExternalTaskRuns(): iterable
     {
+        yield 'dot-slash-path-in-subdirectory' => [
+            ['lockfile' => './src/composer.lock'],
+            self::mockContext(RunContext::class, ['src/composer.lock']),
+            'security-checker',
+            [
+                'security:check',
+                './src/composer.lock',
+            ]
+        ];
         yield 'defaults' => [
             [],
             self::mockContext(RunContext::class, ['composer.lock']),

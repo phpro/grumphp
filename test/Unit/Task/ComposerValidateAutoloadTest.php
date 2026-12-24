@@ -86,6 +86,17 @@ class ComposerValidateAutoloadTest extends AbstractExternalTaskTestCase
 
     public static function provideExternalTaskRuns(): iterable
     {
+        yield 'dot-slash-path-in-subdirectory' => [
+            ['file' => './src/composer.json'],
+            self::mockContext(RunContext::class, ['src/composer.json']),
+            'composer',
+            [
+                'dump-autoload',
+                '--optimize',
+                '--dry-run',
+                '--strict-psr',
+            ]
+        ];
         yield 'defaults' => [
             [],
             self::mockContext(RunContext::class, ['composer.json']),

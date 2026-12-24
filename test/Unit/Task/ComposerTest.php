@@ -186,6 +186,15 @@ class ComposerTest extends AbstractExternalTaskTestCase
 
     public static function provideExternalTaskRuns(): iterable
     {
+        yield 'dot-slash-path-in-subdirectory' => [
+            ['file' => './src/composer.json'],
+            self::mockContext(RunContext::class, ['src/composer.json']),
+            'composer',
+            [
+                'validate',
+                './src/composer.json',
+            ]
+        ];
         yield 'defaults' => [
             [],
             self::mockContext(RunContext::class, ['composer.json', 'hello2.php']),
